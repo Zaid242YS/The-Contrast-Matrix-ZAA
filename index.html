@@ -1,0 +1,624 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Sabr &amp; Shukr Ledger — Creed-to-Commerce™</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#FAF6EC;
+    --surface:#FFFFFF;
+    --ink:#1B1B18;
+    --ink-soft:#5B5A52;
+    --green-deep:#0B3D2E;
+    --green:#155C43;
+    --green-light:#E4EFE7;
+    --gold:#C9972B;
+    --gold-deep:#9C7418;
+    --gold-light:#F3E6BE;
+    --line:#E4DEC9;
+    --radius:14px;
+    --shadow: 0 10px 30px -12px rgba(11,61,46,0.25);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--gold-light); }
+  h1,h2,h3,.display{
+    font-family:'Amiri', serif;
+    color:var(--green-deep);
+    margin:0 0 .3em 0;
+    letter-spacing:.01em;
+  }
+  .arabic{ font-family:'Amiri', serif; direction:rtl; font-size:1.15em; color:var(--green-deep); }
+  a{ color:var(--green); }
+
+  /* ===== Header / Brand bar ===== */
+  header.brandbar{
+    background: linear-gradient(120deg, var(--green-deep), var(--green) 70%);
+    color:#fff;
+    padding: 22px 6vw;
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    flex-wrap:wrap;
+    border-bottom:4px solid var(--gold);
+  }
+  .brand-mark{ display:flex; align-items:center; gap:14px; }
+  .brand-mark .glyph{
+    width:46px;height:46px; border-radius:50%;
+    background: radial-gradient(circle at 30% 30%, var(--gold-light), var(--gold) 60%, var(--gold-deep));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Amiri', serif; font-weight:700; color:var(--green-deep); font-size:22px;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.4);
+  }
+  .brand-name{ font-family:'Amiri', serif; font-size:1.25rem; font-weight:700; }
+  .brand-tag{ font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-light); opacity:.9; }
+  nav.brandnav{ display:flex; gap:22px; font-size:.85rem; font-weight:600; }
+  nav.brandnav a{ color:#fff; text-decoration:none; opacity:.85; border-bottom:2px solid transparent; padding-bottom:3px; }
+  nav.brandnav a:hover{ opacity:1; border-color:var(--gold); }
+
+  /* ===== Hero ===== */
+  .hero{
+    padding: 64px 6vw 40px;
+    max-width: 1180px; margin:0 auto;
+    display:grid; grid-template-columns: 1.3fr 1fr; gap:48px; align-items:center;
+  }
+  .hero h1{ font-size: clamp(1.9rem, 3.4vw, 2.9rem); line-height:1.15; }
+  .hero p.lede{ color:var(--ink-soft); font-size:1.05rem; max-width:52ch; }
+  .hero .arabic-line{ margin:18px 0 8px; font-size:1.5rem; }
+  .pill{
+    display:inline-block; background:var(--gold-light); color:var(--gold-deep);
+    border:1px solid var(--gold); border-radius:999px; padding:4px 14px;
+    font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+    margin-bottom:16px;
+  }
+  .hero-card{
+    background:var(--surface); border-radius: var(--radius); box-shadow:var(--shadow);
+    padding:26px 28px; border:1px solid var(--line);
+    position:relative;
+  }
+  .hero-card::before{
+    content:"";
+    position:absolute; inset:0; border-radius:var(--radius);
+    border:1px solid var(--gold); opacity:.35; margin: -7px;
+    pointer-events:none;
+  }
+  .hero-card h3{ font-size:1rem; text-transform:uppercase; letter-spacing:.06em; }
+  .hero-card ul{ padding-left:18px; margin:12px 0 0; color:var(--ink-soft); font-size:.92rem;}
+  .hero-card li{ margin-bottom:8px; }
+
+  section{ max-width:1180px; margin:0 auto; padding: 46px 6vw; }
+  .section-head{ margin-bottom: 26px; }
+  .section-head .eyebrow{ font-size:.72rem; text-transform:uppercase; letter-spacing:.14em; color:var(--gold-deep); font-weight:700; }
+  .section-head p{ color:var(--ink-soft); max-width:70ch; }
+
+  /* ===== Library ===== */
+  .lib-toggle-row{ display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; }
+  .toggle-btn{
+    border:1px solid var(--line); background:var(--surface); color:var(--ink);
+    padding:8px 16px; border-radius:999px; font-weight:600; font-size:.85rem; cursor:pointer;
+  }
+  .toggle-btn.active[data-f="all"]{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .toggle-btn.active[data-f="hardship"]{ background:var(--green-deep); color:#fff; border-color:var(--green-deep); }
+  .toggle-btn.active[data-f="ease"]{ background:var(--gold); color:#3a2a05; border-color:var(--gold); }
+
+  .lib-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap:16px; }
+  .lib-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 18px 16px;
+    border-top:4px solid var(--green);
+  }
+  .lib-card.ease{ border-top-color:var(--gold); }
+  .lib-card .kicker{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+  .lib-card .num{ font-family:'Amiri',serif; font-size:1.3rem; color:var(--line); }
+  .lib-card .origin{ font-size:.68rem; text-transform:uppercase; letter-spacing:.08em; font-weight:700; color:var(--ink-soft); }
+  .lib-card .ref{ font-size:.78rem; color:var(--green-deep); font-weight:700; margin-bottom:6px; }
+  .lib-card .txt{ font-size:.92rem; color:var(--ink); margin-bottom:8px; }
+  .lib-card .lesson{ font-size:.8rem; color:var(--ink-soft); border-top:1px dashed var(--line); padding-top:8px; }
+
+  /* ===== Matrix ===== */
+  .matrix-filters{ display:flex; gap:10px; margin-bottom:22px; flex-wrap:wrap; }
+  .matrix-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(320px,1fr)); gap:20px; }
+  .scenario-card{
+    background:var(--surface); border-radius:var(--radius); border:1px solid var(--line);
+    box-shadow: 0 4px 16px -10px rgba(0,0,0,.15);
+    overflow:hidden; display:flex; flex-direction:column;
+  }
+  .scenario-head{ padding:18px 20px 12px; }
+  .tag-row{ display:flex; gap:8px; margin-bottom:10px; }
+  .tag{ font-size:.66rem; text-transform:uppercase; letter-spacing:.07em; font-weight:800; padding:3px 9px; border-radius:6px; }
+  .tag.hardship{ background:var(--green-light); color:var(--green-deep); }
+  .tag.ease{ background:var(--gold-light); color:var(--gold-deep); }
+  .tag.cat{ background:#F0EEE6; color:var(--ink-soft); }
+  .scenario-head h3{ font-size:1.05rem; margin-bottom:4px; }
+  .scenario-head p{ color:var(--ink-soft); font-size:.9rem; margin:0; }
+  .scenario-body{ padding: 4px 20px 20px; }
+
+  .scale-row{ display:flex; gap:6px; margin: 12px 0 6px; }
+  .scale-btn{
+    flex:1; padding:9px 4px; text-align:center; border-radius:8px; border:1px solid var(--line);
+    background:#fff; font-weight:700; cursor:pointer; font-size:.82rem; color:var(--ink-soft);
+  }
+  .scale-btn.selected{ background:var(--green-deep); color:#fff; border-color:var(--green-deep); }
+  .scenario-card[data-type="ease"] .scale-btn.selected{ background:var(--gold-deep); color:#fff; border-color:var(--gold-deep); }
+  .scale-caption{ font-size:.76rem; color:var(--ink-soft); min-height:1.4em; margin-bottom:10px; }
+
+  textarea{
+    width:100%; border:1px solid var(--line); border-radius:10px; padding:10px 12px;
+    font-family:'Inter',sans-serif; font-size:.88rem; resize:vertical; min-height:64px;
+    background:#FFFEFA;
+  }
+  label.small-label{ font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; font-weight:700; color:var(--ink-soft); display:block; margin:12px 0 4px; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; cursor:pointer; border:none; border-radius:9px;
+    font-weight:700; font-size:.85rem; padding:10px 18px; margin-top:12px;
+  }
+  .btn-primary{ background:var(--green-deep); color:#fff; }
+  .btn-primary:hover{ background:var(--green); }
+  .btn-gold{ background:var(--gold); color:#3a2a05; }
+  .btn-gold:hover{ background:var(--gold-deep); color:#fff; }
+  .btn-outline{ background:transparent; border:1.5px solid var(--green-deep); color:var(--green-deep); }
+  .btn-ghost{ background:transparent; color:var(--green-deep); text-decoration:underline; padding-left:0; }
+
+  .contrast-panel{
+    display:none; margin-top:16px; padding:16px; border-radius:10px;
+    background:var(--green-light); border:1px solid var(--green);
+  }
+  .scenario-card[data-type="ease"] .contrast-panel{ background:var(--gold-light); border-color:var(--gold-deep); }
+  .contrast-panel.open{ display:block; }
+  .contrast-panel h4{ margin:0 0 8px; font-family:'Amiri',serif; color:var(--green-deep); font-size:1.02rem; }
+  .contrast-panel .source-block{ background:rgba(255,255,255,.7); border-radius:8px; padding:10px 12px; margin-bottom:10px; font-size:.85rem; }
+  .contrast-panel .source-block .ref{ font-weight:800; color:var(--green-deep); font-size:.78rem; margin-bottom:3px; }
+  .contrast-panel .model-response{ font-size:.88rem; font-style:italic; color:var(--ink); }
+  .gap-note{ font-size:.78rem; margin-top:10px; color:var(--ink-soft); }
+
+  .saved-flag{ font-size:.76rem; color:var(--green-deep); font-weight:700; margin-top:8px; display:none; }
+  .saved-flag.show{ display:block; }
+
+  /* ===== Report ===== */
+  #reportSection .empty-note{ color:var(--ink-soft); font-style:italic; }
+  .report-list{ display:flex; flex-direction:column; gap:14px; margin-bottom:24px; }
+  .report-item{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px; display:flex; justify-content:space-between; gap:14px; align-items:flex-start;}
+  .report-item .meta{ font-size:.8rem; color:var(--ink-soft); }
+  .report-item .rm{ background:none; border:none; color:#a33; cursor:pointer; font-size:.78rem; font-weight:700; }
+  .report-actions{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+
+  /* ===== Printable report template (offscreen) ===== */
+  #printTemplate{ position:fixed; left:-9999px; top:0; width:780px; background:#fff; padding:0; }
+  .pdf-page{ width:780px; background:#fff; padding:46px 50px 40px; font-family:'Inter',sans-serif; color:var(--ink); }
+  .pdf-header{ display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid var(--gold); padding-bottom:16px; margin-bottom:24px; }
+  .pdf-header .brand-name{ color:var(--green-deep); font-size:1.4rem; }
+  .pdf-header .brand-tag{ color:var(--gold-deep); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; }
+  .pdf-entry{ border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; page-break-inside:avoid; }
+  .pdf-entry h4{ font-family:'Amiri',serif; color:var(--green-deep); margin:0 0 6px; font-size:1.1rem; }
+  .pdf-entry .lvl{ display:inline-block; font-size:.72rem; font-weight:800; padding:2px 10px; border-radius:999px; background:var(--green-light); color:var(--green-deep); margin-bottom:8px; }
+  .pdf-entry .lvl.ease{ background:var(--gold-light); color:var(--gold-deep); }
+  .pdf-label{ font-size:.7rem; text-transform:uppercase; letter-spacing:.07em; font-weight:800; color:var(--ink-soft); margin-top:10px; }
+  .pdf-text{ font-size:.88rem; }
+  .pdf-source{ font-size:.82rem; background:#FAF6EC; border-radius:8px; padding:8px 10px; margin-top:4px; }
+  .pdf-footer{ text-align:center; font-size:.72rem; color:var(--ink-soft); margin-top:20px; border-top:1px solid var(--line); padding-top:12px; }
+
+  footer.sitefoot{ background:var(--green-deep); color:var(--gold-light); text-align:center; padding:26px 6vw; font-size:.82rem; }
+  footer.sitefoot strong{ color:#fff; font-family:'Amiri',serif; }
+
+  @media (max-width: 860px){
+    .hero{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="brandbar">
+  <div class="brand-mark">
+    <div class="glyph">ص</div>
+    <div>
+      <div class="brand-name">The Sabr &amp; Shukr Ledger</div>
+      <div class="brand-tag">Creed-to-Commerce™ · BMPA</div>
+    </div>
+  </div>
+  <nav class="brandnav">
+    <a href="#library">Source Library</a>
+    <a href="#matrix">Situation Matrix</a>
+    <a href="#reportSection">My Report</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div>
+    <span class="pill">Ahlus Sunnah Wal Jama'ah Sourced</span>
+    <h1>Patience in hardship. Gratitude in ease. Measured honestly, against the standard of the Salaf.</h1>
+    <p class="lede">Twenty-five verses, narrations, and classical statements on <em>ṣabr</em> and <em>shukr</em>,
+    turned into a working instrument: pick the life or business situation you're actually facing, rate your
+    honest reaction, then see how it measures against the guidance of the Qur'an, the authentic Sunnah, and
+    the scholars of Ahlus Sunnah — and rewrite your response before it becomes your report.</p>
+    <div class="arabic-line">وَبَشِّرِ الصَّابِرِينَ — فَإِنَّ مَعَ الْعُسْرِ يُسْرًا — لَئِنْ شَكَرْتُمْ لَأَزِيدَنَّكُمْ</div>
+  </div>
+  <div class="hero-card">
+    <h3>How the Ledger Works</h3>
+    <ul>
+      <li><strong>1. Choose a situation</strong> from the Business or Life-Stage Matrix — each tagged Hardship (Sabr) or Ease (Shukr).</li>
+      <li><strong>2. Rate your honest response</strong> on a 1–5 scale, then write it in your own words.</li>
+      <li><strong>3. Reveal the contrast</strong> — see the matched Qur'anic ayah, hadith, or scholarly statement, and a model "fitting response."</li>
+      <li><strong>4. Revise &amp; save</strong> your response, then export the full ledger as a branded PDF report.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="library">
+  <div class="section-head">
+    <div class="eyebrow">Reference Library — 25 Sources</div>
+    <h2>The Foundations of Ṣabr &amp; Shukr</h2>
+    <p>Drawn from the Qur'an, the authentic Sunnah (Ṣaḥīḥ al-Bukhārī, Ṣaḥīḥ Muslim, Sunan Abī Dāwūd, Sunan Ibn Mājah, Sunan al-Tirmidhī, al-Mustadrak), and the classical scholarship of Ahlus Sunnah — chiefly Imām Ibn al-Qayyim al-Jawziyyah's <em>ʿUddat al-Ṣābirīn wa Dhakhīrat al-Shākirīn</em> ("The Provisions of the Patient and the Storehouse of the Grateful"), Ibn Rajab al-Ḥanbalī, and Ibn Taymiyyah.</p>
+  </div>
+  <div class="lib-toggle-row">
+    <button class="toggle-btn active" data-f="all" onclick="filterLibrary('all')">All 25</button>
+    <button class="toggle-btn" data-f="hardship" onclick="filterLibrary('hardship')">Ṣabr — Hardship (13)</button>
+    <button class="toggle-btn" data-f="ease" onclick="filterLibrary('ease')">Shukr — Ease (12)</button>
+  </div>
+  <div class="lib-grid" id="libGrid"></div>
+</section>
+
+<section id="matrix">
+  <div class="section-head">
+    <div class="eyebrow">The Instrument</div>
+    <h2>Life &amp; Business Situation Matrix</h2>
+    <p>Twelve scaled scenarios across business and life-stage situations. Select the one closest to what you're
+    living right now. Your responses are only ever as useful as your honesty.</p>
+  </div>
+  <div class="matrix-filters">
+    <button class="toggle-btn active" data-mf="all" onclick="filterMatrix('all')">All</button>
+    <button class="toggle-btn" data-mf="business" onclick="filterMatrix('business')">Business</button>
+    <button class="toggle-btn" data-mf="lifestyle" onclick="filterMatrix('lifestyle')">Life-Stage</button>
+    <button class="toggle-btn" data-mf="hardship" onclick="filterMatrix('hardship')">Hardship Only</button>
+    <button class="toggle-btn" data-mf="ease" onclick="filterMatrix('ease')">Ease Only</button>
+  </div>
+  <div class="matrix-grid" id="matrixGrid"></div>
+</section>
+
+<section id="reportSection">
+  <div class="section-head">
+    <div class="eyebrow">Your Ledger</div>
+    <h2>My Report</h2>
+    <p>Every scenario you save appears here. Revise as many times as you like before exporting — the PDF always
+    reflects your latest, most honest, most fitting response.</p>
+  </div>
+  <div class="report-list" id="reportList"></div>
+  <div class="empty-note" id="emptyNote">No entries yet — work through a situation above and save your response to begin your ledger.</div>
+  <div class="report-actions">
+    <button class="btn btn-gold" onclick="downloadReportPDF()">⬇ Export Branded PDF Report</button>
+    <button class="btn btn-outline" onclick="clearReport()">Clear Ledger</button>
+  </div>
+</section>
+
+<footer class="sitefoot">
+  <strong>The Balanced Middle Path Academy, LLC</strong> · Creed-to-Commerce™<br>
+  Every situation flows from a creed; every response is accountable to it.
+</footer>
+
+<!-- Offscreen printable template -->
+<div id="printTemplate"></div>
+
+<script>
+/* ============ SOURCE LIBRARY (25 items) ============ */
+const LIBRARY = [
+  // ---- SABR / HARDSHIP (1-13) ----
+  {id:1, type:'hardship', origin:'Qur\u2019an', ref:'S\u016brah al-Baqarah 2:155\u2013157', text:'Allah tests with fear, hunger, and loss of wealth and life — "and give good tidings to the patient (as-s\u0101bir\u012bn), who, when calamity strikes, say: Inn\u0101 lill\u0101hi wa inn\u0101 ilayhi r\u0101ji\u2018\u016bn."', lesson:'The test itself is not a sign of abandonment — it is addressed to those Allah names "patient."'},
+  {id:2, type:'hardship', origin:'Qur\u2019an', ref:'S\u016brah al-Baqarah 2:153', text:'"O you who believe, seek help through patience and prayer. Indeed, Allah is with the patient."', lesson:'Sabr is paired with worship, not passivity — it is an active seeking of Allah\u2019s help.'},
+  {id:3, type:'hardship', origin:'Qur\u2019an', ref:'S\u016brah ash-Sharḥ 94:5\u20136', text:'"For indeed, with hardship [will be] ease. Indeed, with hardship [will be] ease." (Repeated for emphasis.)', lesson:'Ease is not a possibility after hardship — grammatically, it is bound to it.'},
+  {id:4, type:'hardship', origin:'Qur\u2019an', ref:'S\u016brah \u0100l \u2018Imr\u0101n 3:200', text:'"O you who believe, persevere, endure, remain stationed, and fear Allah — that you may succeed."', lesson:'Three escalating forms of steadfastness are named before success is promised.'},
+  {id:5, type:'hardship', origin:'Qur\u2019an', ref:'S\u016brah az-Zumar 39:10', text:'"...the patient will be given their reward without account [i.e. without limit]."', lesson:'Most rewards in the Qur\u2019an are measured; this one alone is left unmeasured.'},
+  {id:6, type:'hardship', origin:'Qur\u2019an', ref:'S\u016brah al-\u2018Aṣr 103:1\u20133', text:'Mankind is in loss, "except those who believe, do righteous deeds, enjoin truth upon one another, and enjoin patience upon one another."', lesson:'Sabr is framed as a mutual, communal duty — not a private struggle to hide.'},
+  {id:7, type:'hardship', origin:'Qur\u2019an', ref:'S\u016brah an-Naḥl 16:127', text:'"And be patient, [O Muhammad] — and your patience is not but through Allah."', lesson:'Even the Prophet ﷺ is reminded that patience is granted by Allah, not self-generated.'},
+  {id:8, type:'hardship', origin:'Hadith', ref:'\u1e62aḥ\u012bḥ Muslim 2999 (narrated by Ṣuhayb)', text:'"Wondrous is the affair of the believer, for there is good in it all... if adversity befalls him, he is patient, and that is good for him."', lesson:'Patience is called "good for him," not merely tolerable — the benefit is his own.'},
+  {id:9, type:'hardship', origin:'Hadith', ref:'Sunan Ibn M\u0101jah 1597 (\u1e25ad\u012bth Qudsi) \u2014 graded \u1e63aḥ\u012bḥ by al-Alb\u0101n\u012b', text:'Allah says: "O son of Adam, if you are patient and seek reward at the first shock of calamity, I will not be pleased with any reward for you less than Paradise."', lesson:'The reward is tied specifically to the first moment of shock — not the composure that comes later.'},
+  {id:10, type:'hardship', origin:'Hadith', ref:'al-Mustadrak \u2018al\u0101 al-\u1e62aḥ\u012bḥayn 3552 \u2014 graded \u1e63aḥ\u012bḥ by al-Alb\u0101n\u012b', text:'"A servant is not given anything better or more vast than patience."', lesson:'Patience is described as spacious, not restrictive — it expands a person\u2019s capacity rather than shrinking it.'},
+  {id:11, type:'hardship', origin:'Hadith', ref:'\u1e62aḥ\u012bḥ al-Bukh\u0101r\u012b (Kit\u0101b al-Jan\u0101\u2019iz)', text:'To a woman weeping uncontrollably at a grave, the Prophet ﷺ said: "Patience is at the first stroke of calamity."', lesson:'Real sabr is measured at the moment of impact, not once grief has already run its course.'},
+  {id:12, type:'hardship', origin:'Scholar — Ibn al-Qayyim al-Jawziyyah', ref:'\u2018Uddat al-Ṣ\u0101bir\u012bn wa Dhakh\u012brat al-Sh\u0101kir\u012bn', text:'Ibn al-Qayyim divides patience into three: patience in obedience, patience from disobedience, and patience upon the painful decree (qadar) of Allah.', lesson:'Sabr is not one skill but three — obedience, restraint, and endurance each require their own discipline.'},
+  {id:13, type:'hardship', origin:'Scholar — Ibn Taymiyyah', ref:'Majm\u016b\u2018 al-Fat\u0101w\u0101', text:'Ibn Taymiyyah teaches that riḍā (contentment) with the divine decree is the fruit of correct patience — the heart does not object to Allah\u2019s qadar even while lawfully working to relieve the hardship.', lesson:'Sabr and lawful effort are not opposites — contentment of the heart can coexist with active recovery.'},
+
+  // ---- SHUKR / EASE (14-25) ----
+  {id:14, type:'ease', origin:'Qur\u2019an', ref:'S\u016brah Ibr\u0101h\u012bm 14:7', text:'"If you are grateful, I will surely increase you [in favor]; but if you deny, indeed My punishment is severe."', lesson:'Gratitude is presented as a cause of increase, not merely a polite response to it.'},
+  {id:15, type:'ease', origin:'Qur\u2019an', ref:'S\u016brah an-Naḥl 16:18', text:'"And if you should count the favors of Allah, you could not enumerate them. Indeed, Allah is Forgiving and Merciful."', lesson:'Gratitude is not a checklist you can complete — it is a posture you sustain, because the count is endless.'},
+  {id:16, type:'ease', origin:'Qur\u2019an', ref:'S\u016brah an-Naml 27:40', text:'"...and whoever is grateful — his gratitude is only for [the benefit of] himself."', lesson:'Thanking Allah does not add to His dominion; it is the grateful servant who is enriched.'},
+  {id:17, type:'ease', origin:'Qur\u2019an', ref:'S\u016brah Luqm\u0101n 31:12', text:'"And We had certainly given Luqm\u0101n wisdom [and said], \u2018Be grateful to Allah.\u2019 And whoever is grateful is grateful for himself..."', lesson:'Gratitude is named as the first fruit of wisdom — not a separate virtue from it.'},
+  {id:18, type:'ease', origin:'Qur\u2019an', ref:'S\u016brah al-Baqarah 2:152', text:'"So remember Me; I will remember you. And be grateful to Me and do not deny Me."', lesson:'Remembrance and gratitude are paired as a single act, not two separate obligations.'},
+  {id:19, type:'ease', origin:'Hadith', ref:'\u1e62aḥ\u012bḥ Muslim 2999 (narrated by Ṣuhayb)', text:'"...if ease befalls him, he is grateful, and that is good for him." (The second half of the hadith on the believer\u2019s affair.)', lesson:'Sabr and shukr are presented as one continuous disposition, not two unrelated virtues.'},
+  {id:20, type:'ease', origin:'Hadith', ref:'Sunan Ibn M\u0101jah 1765 \u2014 graded \u1e63aḥ\u012bḥ by al-Alb\u0101n\u012b', text:'"The one who eats gratefully has a reward similar to the one who fasts patiently."', lesson:'Gratitude in comfort is placed on the same reward-tier as fasting through hardship.'},
+  {id:21, type:'ease', origin:'Hadith', ref:'Sunan Ab\u012b D\u0101w\u016bd 4811 (also al-Tirmidh\u012b) \u2014 graded \u1e63aḥ\u012bḥ by al-Alb\u0101n\u012b', text:'"Whoever does not thank people has not [truly] thanked Allah."', lesson:'Gratitude to Allah is not separable from acknowledging the people He used as the means.'},
+  {id:22, type:'ease', origin:'Hadith', ref:'Sunan Ab\u012b D\u0101w\u016bd 2774 \u2014 graded \u1e63aḥ\u012bḥ by al-Alb\u0101n\u012b', text:'Whenever good news or something pleasing reached him, the Prophet ﷺ would fall into prostration (suj\u016bd ash-shukr) in gratitude to Allah.', lesson:'The Prophet\u2019s ﷺ first response to good news was physical worship, before speech or celebration.'},
+  {id:23, type:'ease', origin:'Hadith', ref:'\u1e62aḥ\u012bḥ al-Bukh\u0101r\u012b 4837 / \u1e62aḥ\u012bḥ Muslim 2820', text:'Asked why he prayed at night until his feet swelled, though he was already forgiven, the Prophet ﷺ said: "Should I not be a grateful servant?"', lesson:'Gratitude is expressed through worship even when there is nothing left to secure — it is not transactional.'},
+  {id:24, type:'ease', origin:'Hadith', ref:'\u1e62aḥ\u012bḥ Muslim', text:'"Look at those below you [in worldly provision] and not at those above you — that is more fitting so that you do not belittle the favor of Allah upon you."', lesson:'Gratitude is protected by where you choose to look, not by what you happen to have.'},
+  {id:25, type:'ease', origin:'Scholar — Ibn al-Qayyim al-Jawziyyah', ref:'\u2018Uddat al-Ṣ\u0101bir\u012bn wa Dhakh\u012brat al-Sh\u0101kir\u012bn', text:'Ibn al-Qayyim describes shukr as resting on three pillars: acknowledging the blessing inwardly, voicing it in praise outwardly, and using it in obedience to Allah rather than in sin.', lesson:'Saying "Alḥamdulill\u0101h" is only one of three pillars — the blessing must also be put to righteous use.'},
+];
+
+/* ============ SITUATION MATRIX (12 scenarios) ============ */
+const HARDSHIP_SCALE = [
+  "Complain openly — blame others, circumstance, or the decree itself",
+  "Hold my tongue, but stay resentful and replaying it inwardly",
+  "Neutral acceptance — \u201cit is what it is,\u201d no real reflection",
+  "Say Alḥamdulill\u0101h, then take lawful steps to fix it without inner turmoil",
+  "Full riḍā — content with the decree, active effort, certain of the reward"
+];
+const EASE_SCALE = [
+  "Take full personal credit — talent, timing, my own effort",
+  "Enjoy it quietly, without any reflection on where it came from",
+  "Say Alḥamdulill\u0101h in passing, then move on",
+  "Thank Allah out loud and acknowledge the people who were the means",
+  "Sujūd ash-shukr / charity, increased worship, and wariness of the fitnah of ease"
+];
+
+const SCENARIOS = [
+  {id:'b1', cat:'business', type:'hardship', title:'The Client Who Vanished', prompt:'A key client cancels a signed contract days before delivery, with no explanation, and your cash flow takes the hit.', sources:[8,9,11], model:'I say Alḥamdulill\u0101h \u2018al\u0101 kulli ḥ\u0101l at the moment I read the cancellation, before I even process the financial impact. I don\u2019t vent publicly. I follow up professionally to see if the relationship can be salvaged, and file it — but I don\u2019t carry resentment past that first shock, because the reward for the first stroke of calamity is the one on offer.'},
+  {id:'b2', cat:'business', type:'hardship', title:'The Launch That Flopped', prompt:'Months of preparation on a new product end in sales far below projection.', sources:[3,13], model:'I let myself feel the disappointment without dramatizing it. I remind myself hardship and ease are bound together in the same verse, not sequential luck. I do an honest post-mortem, adjust, and relaunch — content with Allah\u2019s decree while still doing the work a serious founder would do.'},
+  {id:'b3', cat:'business', type:'hardship', title:'The Market Downturn', prompt:'A broader market downturn cuts your revenue in half seemingly overnight.', sources:[2,5], model:'I treat this as a moment to seek help through ṣal\u0101h and sabr specifically, not just spreadsheets. I trim, adapt, and keep serving customers — trusting that the reward for patience here is, deliberately, unmeasured.'},
+  {id:'b4', cat:'business', type:'hardship', title:'The Public Takedown', prompt:'A viral negative review or public criticism damages your brand\u2019s reputation.', sources:[6,12], model:'I resist the urge to fire back publicly. I enjoin patience on myself the way the sūrah enjoins believers to enjoin it on each other — I ask a trusted peer to help me see clearly. I respond factually where warranted, and treat the rest as the qadar-type of patience Ibn al-Qayyim describes.'},
+  {id:'b5', cat:'business', type:'ease', title:'The Overnight Surge', prompt:'A post goes viral and orders flood in beyond your capacity to fulfil them.', sources:[14,23], model:'Before I touch the dashboard again, I say Alḥamdulill\u0101h out loud and mean it. I remember the Prophet ﷺ prayed harder, not less, when he had nothing left to prove — so I don\u2019t let the surge replace worship with hustle. I fulfil orders honestly and set aside something in charity from the first spike.'},
+  {id:'b6', cat:'business', type:'ease', title:'The Deal You Chased', prompt:'After a year of pursuit, a major client finally signs.', sources:[17,20], model:'I recognize this win as wisdom bearing fruit, not just persistence paying off, and I say so to the people who helped me get here — because thanking them is part of thanking Allah. I don\u2019t treat the signature as proof of my own skill alone.'},
+  {id:'b7', cat:'business', type:'ease', title:'The Unexpected Payout', prompt:'An old investment or venture pays out far more than you expected.', sources:[15,24], model:'I resist comparing this payout to people doing better than me, which would shrink my gratitude. I remember favors like this can\u2019t be counted, only responded to — so I respond with a specific act of worship or charity tied to the amount, not just a mental note of thanks.'},
+  {id:'b8', cat:'business', type:'ease', title:'The Public Praise', prompt:'Your work is publicly recognized, featured, or awarded.', sources:[16,25], model:'I say the gratitude is for my own benefit, not a favor to Allah — so I don\u2019t let it inflate me. Following Ibn al-Qayyim\u2019s three pillars, I acknowledge it inwardly, credit Allah and my team outwardly, and channel the platform it gives me into something obedient, not self-promotion for its own sake.'},
+  {id:'l1', cat:'lifestyle', type:'hardship', title:'The Diagnosis', prompt:'A sudden health issue disrupts your body, your plans, and your sense of control.', sources:[1,10], model:'I say Inn\u0101 lill\u0101hi wa inn\u0101 ilayhi r\u0101ji\u2018\u016bn at the first moment I hear the news, not after I\u2019ve processed it for days. I seek treatment actively — patience was never meant to mean inaction — while treating the capacity to bear this calmly as a gift in itself, not a burden.'},
+  {id:'l2', cat:'lifestyle', type:'hardship', title:'The Falling Out', prompt:'A close relationship fractures unexpectedly, without a clear path to repair.', sources:[4,7], model:'I remind myself patience here isn\u2019t self-generated willpower — I ask Allah for it directly rather than gritting my teeth alone. I stay steadfast in good conduct even while the relationship is unresolved, and I don\u2019t let the rupture push me toward speech I\u2019ll regret.'},
+  {id:'l3', cat:'lifestyle', type:'ease', title:'The Answered Du\u2019\u0101', prompt:'A long-standing prayer — for a child, a job, a resolution — is finally answered.', sources:[18,22], model:'My first response is remembrance, not just relief — "so remember Me; I will remember you" runs both directions. Like the Prophet ﷺ, my instinct is to prostrate in thanks before I tell anyone the news.'},
+  {id:'l4', cat:'lifestyle', type:'ease', title:'The Milestone Reached', prompt:'You finally pay off a debt, finish a degree, or complete a goal pursued for years.', sources:[19,21], model:'I recognize this as the "good" half of the believer\u2019s affair — ease that is good for me only if I meet it with gratitude, not quiet pride. I make a point of thanking the specific people — family, mentors, creditors who were patient — because that thanks is not separate from thanking Allah.'}
+];
+
+/* ============ STATE ============ */
+let reportEntries = []; // {scenarioId, title, type, cat, level, myResponse, revised, sources}
+
+/* ============ RENDER LIBRARY ============ */
+function renderLibrary(filter='all'){
+  const grid = document.getElementById('libGrid');
+  grid.innerHTML = '';
+  LIBRARY.filter(l => filter==='all' || l.type===filter).forEach(l=>{
+    const card = document.createElement('div');
+    card.className = 'lib-card ' + (l.type==='ease' ? 'ease' : '');
+    card.innerHTML = `
+      <div class="kicker">
+        <span class="num">${String(l.id).padStart(2,'0')}</span>
+        <span class="origin">${l.origin}</span>
+      </div>
+      <div class="ref">${l.ref}</div>
+      <div class="txt">${l.text}</div>
+      <div class="lesson">${l.lesson}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+function filterLibrary(f){
+  document.querySelectorAll('.lib-toggle-row .toggle-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`.lib-toggle-row [data-f="${f}"]`).classList.add('active');
+  renderLibrary(f);
+}
+
+/* ============ RENDER MATRIX ============ */
+function sourceBlock(ids){
+  return ids.map(id=>{
+    const s = LIBRARY.find(l=>l.id===id);
+    return `<div class="source-block"><div class="ref">${s.ref}</div>${s.text}</div>`;
+  }).join('');
+}
+
+function renderMatrix(filter='all'){
+  const grid = document.getElementById('matrixGrid');
+  grid.innerHTML = '';
+  SCENARIOS.filter(s => filter==='all' || s.cat===filter || s.type===filter).forEach(s=>{
+    const scale = s.type==='hardship' ? HARDSHIP_SCALE : EASE_SCALE;
+    const card = document.createElement('div');
+    card.className = 'scenario-card';
+    card.dataset.type = s.type;
+    card.innerHTML = `
+      <div class="scenario-head">
+        <div class="tag-row">
+          <span class="tag ${s.type}">${s.type==='hardship' ? 'Ṣabr · Hardship' : 'Shukr · Ease'}</span>
+          <span class="tag cat">${s.cat==='business' ? 'Business' : 'Life-Stage'}</span>
+        </div>
+        <h3>${s.title}</h3>
+        <p>${s.prompt}</p>
+      </div>
+      <div class="scenario-body">
+        <label class="small-label">Rate your honest, first-instinct response</label>
+        <div class="scale-row" id="scale-${s.id}"></div>
+        <div class="scale-caption" id="caption-${s.id}">Select a level 1–5 above.</div>
+        <label class="small-label">Describe what you'd actually do or say</label>
+        <textarea id="response-${s.id}" placeholder="Write your honest response in your own words..."></textarea>
+        <button class="btn btn-primary" onclick="revealContrast('${s.id}')">Reveal Scholarly Contrast</button>
+        <div class="contrast-panel" id="contrast-${s.id}">
+          <h4>What Ahlus Sunnah Teaches Here</h4>
+          ${sourceBlock(s.sources)}
+          <label class="small-label">A Level 5 — Fitting — Response</label>
+          <div class="model-response">${s.model}</div>
+          <div class="gap-note" id="gap-${s.id}"></div>
+          <label class="small-label">Revise your response (optional)</label>
+          <textarea id="revised-${s.id}" placeholder="Rewrite your response, closer to the fitting standard..."></textarea>
+          <button class="btn btn-gold" onclick="saveToReport('${s.id}')">Save to My Report</button>
+          <div class="saved-flag" id="saved-${s.id}">✓ Saved to your ledger below.</div>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+
+    // build scale buttons
+    const scaleRow = card.querySelector(`#scale-${s.id}`);
+    scale.forEach((label,i)=>{
+      const btn = document.createElement('button');
+      btn.className = 'scale-btn';
+      btn.textContent = i+1;
+      btn.onclick = ()=>{
+        scaleRow.querySelectorAll('.scale-btn').forEach(b=>b.classList.remove('selected'));
+        btn.classList.add('selected');
+        btn.dataset.chosen = "1";
+        card.dataset.level = i+1;
+        document.getElementById(`caption-${s.id}`).textContent = `Level ${i+1}: ${label}`;
+      };
+      scaleRow.appendChild(btn);
+    });
+  });
+}
+function filterMatrix(f){
+  document.querySelectorAll('.matrix-filters .toggle-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`.matrix-filters [data-mf="${f}"]`).classList.add('active');
+  renderMatrix(f);
+}
+
+function revealContrast(id){
+  const panel = document.getElementById(`contrast-${id}`);
+  panel.classList.add('open');
+  const card = document.querySelector(`.scenario-card[data-type]`); // no-op guard
+  const level = document.querySelector(`#scale-${id} .scale-btn.selected`);
+  const gapNote = document.getElementById(`gap-${id}`);
+  if(level){
+    const chosen = parseInt(level.textContent,10);
+    const gap = 5 - chosen;
+    gapNote.textContent = gap<=0
+      ? "You've marked this at the fitting standard itself — the work now is consistency, not correction."
+      : `You're ${gap} level${gap>1?'s':''} from the fitting response above. Use the revision box to close the gap in your own words.`;
+  } else {
+    gapNote.textContent = "Select a level above to see how far your honest response sits from the fitting standard.";
+  }
+}
+
+function saveToReport(id){
+  const s = SCENARIOS.find(x=>x.id===id);
+  const level = document.querySelector(`#scale-${id} .scale-btn.selected`);
+  const myResponse = document.getElementById(`response-${id}`).value.trim();
+  const revised = document.getElementById(`revised-${id}`).value.trim();
+  if(!level){ alert('Please select a scale level before saving.'); return; }
+
+  const entry = {
+    scenarioId:id, title:s.title, type:s.type, cat:s.cat,
+    level: parseInt(level.textContent,10),
+    levelLabel: (s.type==='hardship'?HARDSHIP_SCALE:EASE_SCALE)[parseInt(level.textContent,10)-1],
+    myResponse: myResponse || '(no honest response recorded)',
+    revised: revised || '',
+    model: s.model,
+    sources: s.sources.map(sid=>LIBRARY.find(l=>l.id===sid))
+  };
+  // replace existing entry for same scenario if present
+  reportEntries = reportEntries.filter(e=>e.scenarioId!==id);
+  reportEntries.push(entry);
+  renderReport();
+  const flag = document.getElementById(`saved-${id}`);
+  flag.classList.add('show');
+  setTimeout(()=>flag.classList.remove('show'), 2500);
+}
+
+function renderReport(){
+  const list = document.getElementById('reportList');
+  const empty = document.getElementById('emptyNote');
+  list.innerHTML = '';
+  if(reportEntries.length===0){ empty.style.display='block'; return; }
+  empty.style.display='none';
+  reportEntries.forEach(e=>{
+    const row = document.createElement('div');
+    row.className = 'report-item';
+    row.innerHTML = `
+      <div>
+        <strong>${e.title}</strong>
+        <div class="meta">${e.type==='hardship'?'Ṣabr · Hardship':'Shukr · Ease'} · Level ${e.level}/5 ${e.revised ? '· revised response saved' : ''}</div>
+      </div>
+      <button class="rm" onclick="removeEntry('${e.scenarioId}')">Remove</button>
+    `;
+    list.appendChild(row);
+  });
+}
+function removeEntry(id){
+  reportEntries = reportEntries.filter(e=>e.scenarioId!==id);
+  renderReport();
+}
+function clearReport(){
+  if(reportEntries.length===0) return;
+  if(confirm('Clear all saved entries from your ledger?')){
+    reportEntries = [];
+    renderReport();
+  }
+}
+
+/* ============ PDF EXPORT ============ */
+function buildPrintTemplate(){
+  const container = document.getElementById('printTemplate');
+  const today = new Date().toLocaleDateString('en-US', {year:'numeric', month:'long', day:'numeric'});
+  let pages = '';
+  let entriesHtml = '';
+  reportEntries.forEach(e=>{
+    entriesHtml += `
+      <div class="pdf-entry">
+        <span class="lvl ${e.type==='ease'?'ease':''}">${e.type==='hardship'?'ṢABR · HARDSHIP':'SHUKR · EASE'} — Level ${e.level}/5</span>
+        <h4>${e.title}</h4>
+        <div class="pdf-label">Scale Reading</div>
+        <div class="pdf-text">${e.levelLabel}</div>
+        <div class="pdf-label">My Honest Response</div>
+        <div class="pdf-text">${e.myResponse}</div>
+        ${e.revised ? `<div class="pdf-label">My Revised Response</div><div class="pdf-text">${e.revised}</div>` : ''}
+        <div class="pdf-label">Fitting Response — Modeled on Ahlus Sunnah Guidance</div>
+        <div class="pdf-text" style="font-style:italic;">${e.model}</div>
+        <div class="pdf-label">Sources</div>
+        ${e.sources.map(s=>`<div class="pdf-source"><strong>${s.ref}:</strong> ${s.text}</div>`).join('')}
+      </div>
+    `;
+  });
+  pages = `
+    <div class="pdf-page">
+      <div class="pdf-header">
+        <div>
+          <div class="brand-name" style="font-family:'Amiri',serif;font-weight:700;">The Sabr &amp; Shukr Ledger</div>
+          <div class="brand-tag">Creed-to-Commerce™ · The Balanced Middle Path Academy, LLC</div>
+        </div>
+        <div style="text-align:right; font-size:.8rem; color:#5B5A52;">Personal Report<br>${today}</div>
+      </div>
+      ${entriesHtml || '<p>No entries recorded.</p>'}
+      <div class="pdf-footer">Prepared with the Creed-to-Commerce™ Sabr &amp; Shukr Ledger — every situation flows from a creed; every response is accountable to it.</div>
+    </div>
+  `;
+  container.innerHTML = pages;
+  return container.querySelector('.pdf-page');
+}
+
+async function downloadReportPDF(){
+  if(reportEntries.length===0){
+    alert('Save at least one scenario to your ledger before exporting.');
+    return;
+  }
+  const pageEl = buildPrintTemplate();
+  const canvas = await html2canvas(pageEl, {scale:2, backgroundColor:'#ffffff'});
+  const imgData = canvas.toDataURL('image/png');
+
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF('p','pt','a4');
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+  const imgWidth = pageWidth;
+  const imgHeight = canvas.height * (imgWidth / canvas.width);
+
+  let heightLeft = imgHeight;
+  let position = 0;
+
+  pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+  heightLeft -= pageHeight;
+
+  while(heightLeft > 0){
+    position = heightLeft - imgHeight;
+    pdf.addPage();
+    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+    heightLeft -= pageHeight;
+  }
+
+  pdf.save('sabr-shukr-ledger-report.pdf');
+}
+
+/* ============ INIT ============ */
+renderLibrary();
+renderMatrix();
+renderReport();
+</script>
+</body>
+</html>
